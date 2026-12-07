@@ -1,0 +1,4 @@
+# Optional local Cargo configuration example.
+# Copy to `.cargo/config.toml` if your checkout lives inside a cloud-synced folder (e.g. OneDrive).
+# [build]
+# target-dir = "C:/path/outside/onedrive/worldos-cargo-target"

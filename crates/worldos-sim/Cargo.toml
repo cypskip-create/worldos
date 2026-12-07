@@ -1,0 +1,20 @@
+[package]
+name = "worldos-sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rust_decimal.workspace = true
+rust_decimal_macros.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+worldos-domain = { path = "../worldos-domain" }
+
+[dev-dependencies]
+proptest.workspace = true

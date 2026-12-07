@@ -1,0 +1,26 @@
+# Rust build artifacts
+/target
+**/*.rs.bk
+.cargo/config.toml
+
+# Node / TypeScript
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Local environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Local simulation artifact dumps & temp files
+/artifacts
+/tmp
+*.log
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
