@@ -365,6 +365,60 @@ pub async fn get_scenario_by_id(
     }))
 }
 
+pub async fn list_runs_for_tenant(
+    pool: &PgPool,
+    ctx: TenantContext,
+    world_id: Option<Uuid>,
+) -> Result<Vec<RunStatusRecord>, DbError> {
+    let mut tx = begin_tenant_tx(pool, ctx).await?;
+    let rows = if let Some(wid) = world_id {
+        sqlx::query(
+            r#"
+            SELECT run_id, scenario_id, world_id, status, input_sha256, output_sha256,
+                   manifest_json, explainability_json, error_message, created_at, completed_at
+            FROM simulation_runs
+            WHERE world_id = $1
+            ORDER BY created_at DESC
+            LIMIT 100
+            "#,
+        )
+        .bind(wid)
+        .fetch_all(&mut *tx)
+        .await?
+    } else {
+        sqlx::query(
+            r#"
+            SELECT run_id, scenario_id, world_id, status, input_sha256, output_sha256,
+                   manifest_json, explainability_json, error_message, created_at, completed_at
+            FROM simulation_runs
+            ORDER BY created_at DESC
+            LIMIT 100
+            "#,
+        )
+        .fetch_all(&mut *tx)
+        .await?
+    };
+    tx.commit().await?;
+
+    let mut out = Vec::with_capacity(rows.len());
+    for r in rows {
+        out.push(RunStatusRecord {
+            run_id: r.try_get("run_id")?,
+            scenario_id: r.try_get("scenario_id")?,
+            world_id: r.try_get("world_id")?,
+            status: r.try_get("status")?,
+            input_sha256: r.try_get("input_sha256")?,
+            output_sha256: r.try_get("output_sha256")?,
+            manifest_json: r.try_get("manifest_json")?,
+            explainability_json: r.try_get("explainability_json")?,
+            error_message: r.try_get("error_message")?,
+            created_at: r.try_get("created_at")?,
+            completed_at: r.try_get("completed_at")?,
+        });
+    }
+    Ok(out)
+}
+
 pub async fn get_run_with_metrics(
     pool: &PgPool,
     ctx: TenantContext,

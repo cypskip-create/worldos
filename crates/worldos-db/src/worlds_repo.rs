@@ -614,6 +614,48 @@ pub async fn resolve_world_snapshot(
     Ok(resolved_snap)
 }
 
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct SnapshotSummary {
+    pub snapshot_id: Uuid,
+    pub world_id: Uuid,
+    pub tick: u64,
+    pub snapshot_sha256: String,
+    pub created_at: DateTime<Utc>,
+}
+
+pub async fn list_world_snapshots(
+    pool: &PgPool,
+    ctx: TenantContext,
+    world_id: Uuid,
+) -> Result<Vec<SnapshotSummary>, DbError> {
+    let mut tx = begin_tenant_tx(pool, ctx).await?;
+    let rows = sqlx::query(
+        r#"
+        SELECT snapshot_id, world_id, tick, snapshot_sha256, created_at
+        FROM world_snapshots
+        WHERE world_id = $1
+        ORDER BY tick ASC
+        "#,
+    )
+    .bind(world_id)
+    .fetch_all(&mut *tx)
+    .await?;
+    tx.commit().await?;
+
+    let mut out = Vec::with_capacity(rows.len());
+    for r in rows {
+        let tick: i64 = r.try_get("tick")?;
+        out.push(SnapshotSummary {
+            snapshot_id: r.try_get("snapshot_id")?,
+            world_id: r.try_get("world_id")?,
+            tick: tick as u64,
+            snapshot_sha256: r.try_get("snapshot_sha256")?,
+            created_at: r.try_get("created_at")?,
+        });
+    }
+    Ok(out)
+}
+
 /// Computes a structured entity, parameter, and epistemic diff between two worlds.
 pub async fn diff_worlds(
     pool: &PgPool,
