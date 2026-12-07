@@ -513,23 +513,44 @@ pub async fn resolve_world_snapshot(
         return Err(DbError::NotFound(format!("world {world_id}")));
     }
 
-    // Find the nearest materialized snapshot along the lineage (preferring child-most if present).
+    // Find the exact starting snapshot along the lineage.
+    // Rule: If a world has an explicit `parent_snapshot_id` (it was cloned/forked at a specific tick),
+    // ALWAYS start from that exact `parent_snapshot_id` so post-run checkpoints on the child world
+    // never overwrite its initial state during `reproduce_run`. Otherwise (root world), load its
+    // own earliest (tick-0) baseline snapshot.
     let mut base_snapshot: Option<WorldSnapshot> = None;
     let mut apply_from_idx = 0usize;
 
     for (idx, row) in chain_rows.iter().enumerate().rev() {
         let wid: Uuid = row.try_get("world_id")?;
-        let snap_payload: Option<serde_json::Value> = sqlx::query_scalar(
-            "SELECT payload_json FROM world_snapshots WHERE world_id = $1 ORDER BY tick DESC LIMIT 1",
-        )
-        .bind(wid)
-        .fetch_optional(&mut *tx)
-        .await?;
+        let parent_snap_id: Option<Uuid> = row.try_get("parent_snapshot_id")?;
 
-        if let Some(payload) = snap_payload {
-            base_snapshot = Some(serde_json::from_value(payload)?);
-            apply_from_idx = idx;
-            break;
+        if let Some(psid) = parent_snap_id {
+            let forked_payload: Option<serde_json::Value> = sqlx::query_scalar(
+                "SELECT payload_json FROM world_snapshots WHERE snapshot_id = $1",
+            )
+            .bind(psid)
+            .fetch_optional(&mut *tx)
+            .await?;
+
+            if let Some(payload) = forked_payload {
+                base_snapshot = Some(serde_json::from_value(payload)?);
+                apply_from_idx = idx;
+                break;
+            }
+        } else {
+            let own_payload: Option<serde_json::Value> = sqlx::query_scalar(
+                "SELECT payload_json FROM world_snapshots WHERE world_id = $1 ORDER BY tick ASC LIMIT 1",
+            )
+            .bind(wid)
+            .fetch_optional(&mut *tx)
+            .await?;
+
+            if let Some(payload) = own_payload {
+                base_snapshot = Some(serde_json::from_value(payload)?);
+                apply_from_idx = idx;
+                break;
+            }
         }
     }
 

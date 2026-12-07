@@ -326,6 +326,45 @@ pub async fn fail_run(pool: &PgPool, run_id: Uuid, error_message: &str) -> Resul
     Ok(())
 }
 
+pub async fn get_scenario_by_id(
+    pool: &PgPool,
+    ctx: TenantContext,
+    scenario_id: Uuid,
+) -> Result<Option<ScenarioConfig>, DbError> {
+    let mut tx = begin_tenant_tx(pool, ctx).await?;
+    let row = sqlx::query(
+        r#"
+        SELECT label, model_id, model_version, horizon_ticks, seed,
+               snapshot_interval, initial_overrides, scheduled_events
+        FROM scenarios
+        WHERE scenario_id = $1
+        "#,
+    )
+    .bind(scenario_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    tx.commit().await?;
+
+    let Some(s_row) = row else {
+        return Ok(None);
+    };
+    let horizon_ticks: i64 = s_row.try_get("horizon_ticks")?;
+    let seed: i64 = s_row.try_get("seed")?;
+    let snapshot_interval: i64 = s_row.try_get("snapshot_interval")?;
+
+    Ok(Some(ScenarioConfig {
+        scenario_id,
+        label: s_row.try_get("label")?,
+        model_id: s_row.try_get("model_id")?,
+        model_version: s_row.try_get("model_version")?,
+        horizon_ticks: horizon_ticks as u64,
+        seed: seed as u64,
+        snapshot_interval: snapshot_interval as u64,
+        initial_overrides: serde_json::from_value(s_row.try_get("initial_overrides")?)?,
+        scheduled_events: serde_json::from_value(s_row.try_get("scheduled_events")?)?,
+    }))
+}
+
 pub async fn get_run_with_metrics(
     pool: &PgPool,
     ctx: TenantContext,
