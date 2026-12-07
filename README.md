@@ -6,8 +6,24 @@
 
 ## Status
 
-**Current Stage:** Stage 0 & Stage 1 (Research, Environment Audit, Master Architecture, and Milestone 1 Execution Plan).  
-No production application or simulation code has been generated yet; all foundational specifications and architectural decisions live under [`docs/`](./docs/).
+**Current Milestone:** **Milestone 1 Complete (CP-0 through CP-5 verified end-to-end)** — Ready for CP-6 Hardening & Stage 3 (World Intelligence connectors & Kenya validation profile).
+
+### Implemented Workspace Crates & Apps
+- [`crates/worldos-domain`](./crates/worldos-domain) — Shared global domain types, 7-class epistemic taxonomy, 7-tier data classification, W3C PROV-O provenance, canonical `SHA-256` hashing.
+- [`crates/worldos-sim`](./crates/worldos-sim) — Pure deterministic Rust simulation kernel (`SimulationEngine`, `ModelRegistry`, exact `rust_decimal` SFC accounting invariants, seeded `ChaCha8Rng`, `worldos.econ.mini_sfc_abm@0.1.0`).
+- [`crates/worldos-db`](./crates/worldos-db) — Bitemporal PostgreSQL migrations (`migrations/`), non-superuser RLS tenant isolation (`worldos_app`), DB-level immutable baseline & append-only audit triggers, Copy-on-Write world cloning/diffing, `SKIP LOCKED` job queue.
+- [`crates/worldos-worker`](./crates/worldos-worker) — Concurrent simulation worker daemon, resource caps, `LocalFsArtifactStore`, and bit-for-bit `reproduce_run` verifier.
+- [`crates/worldos-api`](./crates/worldos-api) — Axum REST & WebSocket Control Plane (`Argon2id` + constant-time HS256 JWT, RBAC, rate limiting, OpenAPI 3.1 at `/api/v1/openapi.json`).
+- [`apps/web`](./apps/web) — Interactive TypeScript + React + Vite WORLDOS Scenario Lab & Reality Builder workspace.
+
+### Quick Start (Local Development)
+
+```powershell
+# Launch PostgreSQL + PostGIS (Docker), worldos-api (8080), worldos-worker, and apps/web (5173):
+.\scripts\start-dev.ps1
+```
+
+Then open `http://localhost:5173`.
 
 ## Architecture Documentation Suite
 
