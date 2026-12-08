@@ -5,6 +5,7 @@ members = [
     "crates/worldos-sim",
     "crates/worldos-db",
     "crates/worldos-worker",
+    "crates/worldos-ingest",
     "crates/worldos-api",
 ]
 

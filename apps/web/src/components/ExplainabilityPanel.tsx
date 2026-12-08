@@ -46,24 +46,17 @@ export function ExplainabilityPanel({
   }
 
   return (
-    <div className="panel" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      <div className="panel-header" style={{ marginBottom: 0 }}>
-        <div>
-          <h3 className="panel-title">
-            Explainability, Reproducibility &amp; Model Limitations — {label}
-          </h3>
-          <div className="muted" style={{ marginTop: 2 }}>
-            Every WORLDOS output declares its model version, epistemic status, causal drivers, and scope limits.
-          </div>
-        </div>
+    <div className="bracket-frame" style={{ display: "flex", flexDirection: "column", gap: "0.95rem" }}>
+      <div className="fig-header" style={{ marginBottom: 0 }}>
+        <span>FIG. 09 / EXPLAINABILITY, REPRODUCIBILITY &amp; LIMITATIONS — {label}</span>
         <button
           type="button"
-          className="btn btn-sm"
+          className="btn btn-primary btn-sm"
           onClick={handleVerify}
           disabled={verifying || detail.run.status !== "COMPLETED"}
         >
-          <Fingerprint size={15} />
-          {verifying ? "Re-running & Hashing..." : "Verify Bit-for-Bit Reproducibility"}
+          <Fingerprint size={14} />
+          {verifying ? "Hashing..." : "Verify Bit-for-Bit Reproducibility"}
         </button>
       </div>
 
@@ -73,13 +66,13 @@ export function ExplainabilityPanel({
           className={`alert ${reproReport.matched ? "alert-success" : "alert-error"}`}
           role="status"
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontWeight: 600 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontWeight: 700 }}>
             <CheckCircle2 size={16} />
             {reproReport.matched
               ? "Bit-for-bit SHA-256 reproducibility VERIFIED (logged to immutable audit trail)."
               : "Reproducibility mismatch detected!"}
           </div>
-          <div className="mono" style={{ fontSize: "0.74rem", marginTop: 4, wordBreak: "break-all" }}>
+          <div className="mono" style={{ fontSize: "0.72rem", marginTop: 4, wordBreak: "break-all" }}>
             SHA-256: {reproReport.recomputed_output_sha256}
           </div>
         </div>
@@ -87,9 +80,9 @@ export function ExplainabilityPanel({
 
       {report && (
         <div className="alert alert-warning">
-          <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontWeight: 600, marginBottom: 6 }}>
-            <AlertTriangle size={16} />
-            Scientific Honesty &amp; Scope Disclosure ({report.model_metadata.model_id}@
+          <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontWeight: 700, marginBottom: 6 }}>
+            <AlertTriangle size={15} />
+            Scientific Scope Disclosure ({report.model_metadata.model_id}@
             {report.model_metadata.version} · {report.model_metadata.validation_status})
           </div>
           <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: 8 }}>
@@ -119,9 +112,9 @@ export function ExplainabilityPanel({
 
       {tickRow && (
         <div>
-          <h4 className="panel-title" style={{ fontSize: "0.85rem", marginBottom: "0.5rem" }}>
-            Engine Causal Drivers (Month {tickRow.tick})
-          </h4>
+          <div className="stats-label" style={{ marginBottom: "0.45rem" }}>
+            ENGINE CAUSAL DRIVERS (MONTH {tickRow.tick})
+          </div>
           <div className="kpi-strip">
             {tickRow.causal_drivers.map((d) => (
               <div key={`${d.metric}-${d.mechanism}`} className="kpi-card">
@@ -131,7 +124,7 @@ export function ExplainabilityPanel({
                 <span className="kpi-value mono">
                   {d.magnitude} {d.unit}
                 </span>
-                <span className="muted" style={{ fontSize: "0.75rem" }}>
+                <span className="muted" style={{ fontSize: "0.74rem" }}>
                   {d.mechanism}
                 </span>
               </div>
@@ -143,18 +136,18 @@ export function ExplainabilityPanel({
       {(uxMode === "RESEARCH" || uxMode === "INSTITUTIONAL") && manifest && (
         <div
           style={{
-            background: "var(--bg-input)",
-            border: "1px solid var(--border-subtle)",
-            borderRadius: "var(--radius-md)",
-            padding: "0.75rem 0.9rem",
-            fontSize: "0.76rem",
+            background: "var(--bg-elevated)",
+            border: "1px solid var(--border-hairline)",
+            borderRadius: 5,
+            padding: "0.7rem 0.85rem",
+            fontSize: "0.74rem",
           }}
           className="mono"
         >
-          <div>Model: {manifest.model_id}@{manifest.model_version} (Engine v{manifest.engine_version})</div>
-          <div>Seed: {manifest.seed} | Horizon: {manifest.horizon_ticks} months | Validation: {manifest.validation_status}</div>
-          <div style={{ wordBreak: "break-all" }}>Input SHA-256:  {manifest.input_sha256}</div>
-          <div style={{ wordBreak: "break-all" }}>Output SHA-256: {manifest.output_sha256}</div>
+          <div>MODEL: {manifest.model_id}@{manifest.model_version} (ENGINE v{manifest.engine_version})</div>
+          <div>SEED: {manifest.seed} | HORIZON: {manifest.horizon_ticks} MONTHS | VALIDATION: {manifest.validation_status}</div>
+          <div style={{ wordBreak: "break-all" }}>INPUT SHA-256:  {manifest.input_sha256}</div>
+          <div style={{ wordBreak: "break-all" }}>OUTPUT SHA-256: {manifest.output_sha256}</div>
         </div>
       )}
     </div>

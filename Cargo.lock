@@ -2514,6 +2514,7 @@ dependencies = [
  "uuid",
  "worldos-db",
  "worldos-domain",
+ "worldos-ingest",
  "worldos-sim",
  "worldos-worker",
 ]
@@ -2548,6 +2549,25 @@ dependencies = [
  "serde_json",
  "sha2",
  "uuid",
+]
+
+[[package]]
+name = "worldos-ingest"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "rust_decimal",
+ "rust_decimal_macros",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "uuid",
+ "worldos-db",
+ "worldos-domain",
+ "worldos-sim",
 ]
 
 [[package]]

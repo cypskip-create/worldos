@@ -24,6 +24,7 @@ tracing-subscriber.workspace = true
 uuid.workspace = true
 worldos-db = { path = "../worldos-db" }
 worldos-domain = { path = "../worldos-domain" }
+worldos-ingest = { path = "../worldos-ingest" }
 worldos-sim = { path = "../worldos-sim" }
 worldos-worker = { path = "../worldos-worker" }
 

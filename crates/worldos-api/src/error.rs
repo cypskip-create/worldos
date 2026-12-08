@@ -4,6 +4,7 @@ use axum::Json;
 use serde::Serialize;
 use tracing::error;
 use worldos_db::DbError;
+use worldos_ingest::IngestError;
 use worldos_sim::SimError;
 use worldos_worker::WorkerError;
 
@@ -81,6 +82,21 @@ impl From<WorkerError> for ApiError {
             WorkerError::Db(db) => ApiError::from(db),
             WorkerError::Sim(sim) => ApiError::from(sim),
             WorkerError::ResourceLimitExceeded(m) => ApiError::BadRequest(m),
+            other => ApiError::Internal(other.to_string()),
+        }
+    }
+}
+
+impl From<IngestError> for ApiError {
+    fn from(err: IngestError) -> Self {
+        match err {
+            IngestError::InvalidCountryCode(c) => {
+                ApiError::BadRequest(format!("invalid ISO-3 country code '{c}'"))
+            }
+            IngestError::NoData(c) => {
+                ApiError::NotFound(format!("no verified observations available for '{c}'"))
+            }
+            IngestError::Db(db) => ApiError::from(db),
             other => ApiError::Internal(other.to_string()),
         }
     }

@@ -51,7 +51,6 @@ export function ComparisonCharts({ runs, selectedTick }: ComparisonChartsProps) 
   const unempSeries = buildSeries((m) => Number(m.unemployment_rate_pct));
   const govRevSeries = buildSeries((m) => Number(m.gov_revenue));
 
-  // Quintile distributional real purchasing power at the selected tick.
   const quintileData = [1, 2, 3, 4, 5].map((q) => {
     const row: Record<string, number | string> = { quintile: `Q${q}` };
     for (const r of runs) {
@@ -62,13 +61,15 @@ export function ComparisonCharts({ runs, selectedTick }: ComparisonChartsProps) 
     return row;
   });
 
+  const baseStatus = runs[0]?.detail.run.explainability_json?.baseline_epistemic_status ?? "SYNTHETIC";
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
-      <div className="panel">
-        <div className="panel-header">
-          <h3 className="panel-title">Parallel Realities Comparison — Month {selectedTick}</h3>
-          <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-            <EpistemicBadge status="SYNTHETIC" />
+    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+      <div className="bracket-frame">
+        <div className="fig-header">
+          <span>FIG. 03 / PARALLEL REALITIES COMPARISON — MONTH {selectedTick}</span>
+          <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+            <EpistemicBadge status={baseStatus} />
             <EpistemicBadge status="MODEL_PROJECTION" />
           </div>
         </div>
@@ -86,7 +87,7 @@ export function ComparisonCharts({ runs, selectedTick }: ComparisonChartsProps) 
                 <th scope="col" className="num">Real GDP</th>
                 <th scope="col" className="num">Unemp %</th>
                 <th scope="col" className="num">Gov Revenue</th>
-                <th scope="col" className="num">Active Firms</th>
+                <th scope="col" className="num">Firms</th>
                 <th scope="col" className="num">Q1 Real PP</th>
                 <th scope="col" className="num">Gini</th>
                 <th scope="col" className="num">SFC Delta</th>
@@ -102,14 +103,14 @@ export function ComparisonCharts({ runs, selectedTick }: ComparisonChartsProps) 
                       <span
                         style={{
                           display: "inline-block",
-                          width: 10,
-                          height: 10,
+                          width: 9,
+                          height: 9,
                           borderRadius: 999,
                           backgroundColor: r.color,
                           marginRight: 8,
                         }}
                       />
-                      <strong>{r.label}</strong>
+                      {r.label}
                     </th>
                     <td className="num mono">{m ? m.cpi_index : "—"}</td>
                     <td className="num mono">{m ? m.gdp_real : "—"}</td>
@@ -118,7 +119,7 @@ export function ComparisonCharts({ runs, selectedTick }: ComparisonChartsProps) 
                     <td className="num mono">{m ? `${m.active_businesses}/12` : "—"}</td>
                     <td className="num mono">{q1 ? q1.avg_real_purchasing_power : "—"}</td>
                     <td className="num mono">{m ? m.gini_cash : "—"}</td>
-                    <td className="num mono" style={{ color: "var(--accent-emerald)" }}>
+                    <td className="num mono" style={{ color: "var(--emerald)", fontWeight: 700 }}>
                       {m ? m.conservation_delta : "—"}
                     </td>
                   </tr>
@@ -130,35 +131,35 @@ export function ComparisonCharts({ runs, selectedTick }: ComparisonChartsProps) 
       </div>
 
       <div className="charts-grid">
-        <ChartCard title="Consumer Price Index (CPI, Base = 100)" data={cpiSeries} runs={runs} />
-        <ChartCard title="Real GDP (Inflation-Adjusted)" data={gdpSeries} runs={runs} />
-        <ChartCard title="Unemployment Rate (%)" data={unempSeries} runs={runs} />
-        <ChartCard title="Government Tax Revenue (XSY)" data={govRevSeries} runs={runs} />
+        <ChartCard fig="FIG. 04 / CPI (BASE = 100)" data={cpiSeries} runs={runs} />
+        <ChartCard fig="FIG. 05 / REAL GDP (ADJUSTED)" data={gdpSeries} runs={runs} />
+        <ChartCard fig="FIG. 06 / UNEMPLOYMENT (%)" data={unempSeries} runs={runs} />
+        <ChartCard fig="FIG. 07 / GOV TAX REVENUE" data={govRevSeries} runs={runs} />
       </div>
 
-      <div className="panel">
-        <div className="panel-header">
-          <h3 className="panel-title">
-            Distributional Impact — Real Purchasing Power by Income Quintile (Month {selectedTick})
-          </h3>
-          <span className="muted">Q1 = Bottom 20% households · Q5 = Top 20% households</span>
+      <div className="bracket-frame">
+        <div className="fig-header">
+          <span>FIG. 08 / DISTRIBUTIONAL PURCHASING POWER BY QUINTILE (MONTH {selectedTick})</span>
+          <span>Q1 = BOTTOM 20% · Q5 = TOP 20%</span>
         </div>
-        <div style={{ width: "100%", height: 260 }}>
+        <div style={{ width: "100%", height: 245 }}>
           <ResponsiveContainer>
             <BarChart data={quintileData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-              <XAxis dataKey="quintile" stroke="#94a3b8" fontSize={12} />
-              <YAxis stroke="#94a3b8" fontSize={12} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#d4d8e0" />
+              <XAxis dataKey="quintile" stroke="#4b5563" fontSize={11} />
+              <YAxis stroke="#4b5563" fontSize={11} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#0e1525",
-                  border: "1px solid rgba(148,163,184,0.3)",
-                  borderRadius: 8,
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #d4d8e0",
+                  borderRadius: 6,
+                  color: "#111318",
+                  fontSize: 12,
                 }}
               />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
               {runs.map((r) => (
-                <Bar key={r.label} dataKey={r.label} fill={r.color} radius={[4, 4, 0, 0]} />
+                <Bar key={r.label} dataKey={r.label} fill={r.color} radius={[3, 3, 0, 0]} />
               ))}
             </BarChart>
           </ResponsiveContainer>
@@ -169,32 +170,32 @@ export function ComparisonCharts({ runs, selectedTick }: ComparisonChartsProps) 
 }
 
 function ChartCard({
-  title,
+  fig,
   data,
   runs,
 }: {
-  title: string;
+  fig: string;
   data: Record<string, number | string>[];
   runs: NamedRunDetail[];
 }) {
   return (
     <div className="panel">
-      <div className="panel-header" style={{ marginBottom: "0.5rem" }}>
-        <h4 className="panel-title" style={{ fontSize: "0.88rem" }}>
-          {title}
-        </h4>
+      <div className="fig-header" style={{ marginBottom: "0.45rem" }}>
+        <span>{fig}</span>
       </div>
-      <div style={{ width: "100%", height: 225 }}>
+      <div style={{ width: "100%", height: 215 }}>
         <ResponsiveContainer>
-          <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-            <XAxis dataKey="tick" stroke="#94a3b8" fontSize={11} />
-            <YAxis stroke="#94a3b8" fontSize={11} domain={["auto", "auto"]} />
+          <LineChart data={data} margin={{ top: 8, right: 14, left: 0, bottom: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#d4d8e0" />
+            <XAxis dataKey="tick" stroke="#4b5563" fontSize={11} />
+            <YAxis stroke="#4b5563" fontSize={11} domain={["auto", "auto"]} />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0e1525",
-                border: "1px solid rgba(148,163,184,0.3)",
-                borderRadius: 8,
+                backgroundColor: "#ffffff",
+                border: "1px solid #d4d8e0",
+                borderRadius: 6,
+                color: "#111318",
+                fontSize: 12,
               }}
             />
             <Legend wrapperStyle={{ fontSize: 11 }} />
@@ -204,7 +205,7 @@ function ChartCard({
                 type="monotone"
                 dataKey={r.label}
                 stroke={r.color}
-                strokeWidth={2}
+                strokeWidth={2.2}
                 dot={false}
               />
             ))}

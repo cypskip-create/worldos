@@ -217,3 +217,35 @@ export interface ReproducibilityCheckReport {
   recomputed_output_sha256: string;
   matched: boolean;
 }
+
+export interface ObservationRecord {
+  observation_id: string;
+  country_iso3: string;
+  country_name: string;
+  indicator_code: string;
+  indicator_name: string;
+  observed_year: number;
+  value_numeric: string | null;
+  unit_code: string;
+  epistemic_status: EpistemicStatus;
+  source_name: string;
+  source_uri: string | null;
+  license_code: string;
+  recorded_at: string;
+}
+
+export interface CountryMacroProfile {
+  country_iso3: string;
+  country_name: string;
+  latest_by_indicator: Record<string, ObservationRecord>;
+  recent_ledger: ObservationRecord[];
+  total_observations: number;
+  source_name: string;
+  license_code: string;
+}
+
+export interface IngestedCountrySummary {
+  country_iso3: string;
+  country_name: string;
+  observation_count: number;
+}

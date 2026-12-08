@@ -48,15 +48,18 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
 
   return (
     <div className="auth-container">
-      <div className="auth-card">
-        <div className="brand">
-          <div className="brand-mark">W</div>
+      <div className="bracket-frame auth-card" style={{ padding: "1.65rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div>
-            <div className="brand-title">WORLDOS</div>
-            <div className="brand-sub">
+            <div className="wordmark">WORLDOS</div>
+            <div className="muted" style={{ marginTop: 4, fontSize: "0.78rem" }}>
               Understand reality. Explore possibilities. Simulate the consequences.
             </div>
           </div>
+          <span className="live-pill">
+            <span className="live-dot" />
+            V0.1
+          </span>
         </div>
 
         <div className="mode-tabs" role="tablist" aria-label="Authentication mode">
@@ -70,7 +73,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
               setError(null);
             }}
           >
-            Create Workspace
+            01 Create Workspace
           </button>
           <button
             type="button"
@@ -82,7 +85,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
               setError(null);
             }}
           >
-            Sign In
+            02 Sign In
           </button>
         </div>
 
@@ -92,7 +95,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}>
           <div className="field">
             <label htmlFor="auth-email">Email</label>
             <input
@@ -138,8 +141,8 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                   value={universeKind}
                   onChange={(e) => setUniverseKind(e.target.value)}
                 >
-                  <option value="RESEARCH">Research Universe (Academic & Scientific)</option>
-                  <option value="GOVERNMENT">Government Universe (Policy & Fiscal Lab)</option>
+                  <option value="RESEARCH">Research Universe (Academic &amp; Scientific)</option>
+                  <option value="GOVERNMENT">Government Universe (Policy &amp; Fiscal Lab)</option>
                   <option value="ENTERPRISE">Enterprise Universe (Business Scenarios)</option>
                   <option value="PERSONAL">Personal Universe (Private Decisions)</option>
                 </select>
@@ -171,9 +174,9 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
           </button>
         </form>
 
-        <div className="muted" style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.76rem" }}>
-          <ShieldCheck size={15} />
-          Tenant-isolated via PostgreSQL Row-Level Security &amp; Argon2id authentication.
+        <div className="mono muted" style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.7rem" }}>
+          <ShieldCheck size={14} />
+          POSTGRESQL RLS TENANT ISOLATION · ARGON2ID · OWASP ASVS
         </div>
       </div>
     </div>

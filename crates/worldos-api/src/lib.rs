@@ -6,7 +6,9 @@ pub mod routes;
 pub mod state;
 
 use crate::openapi::openapi_spec;
-use crate::routes::{auth_routes, experiments_routes, runs_routes, worlds_routes};
+use crate::routes::{
+    auth_routes, experiments_routes, intelligence_routes, runs_routes, worlds_routes,
+};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::http::{HeaderValue, Method};
@@ -51,6 +53,22 @@ pub fn build_router(state: AppState) -> Router {
         .route(
             "/worlds/synthetic-baseline",
             post(worlds_routes::create_synthetic_baseline),
+        )
+        .route(
+            "/worlds/from-country",
+            post(intelligence_routes::create_world_from_country),
+        )
+        .route(
+            "/intelligence/ingest",
+            post(intelligence_routes::ingest_country),
+        )
+        .route(
+            "/intelligence/countries",
+            get(intelligence_routes::list_countries),
+        )
+        .route(
+            "/intelligence/countries/{iso3}",
+            get(intelligence_routes::get_country_profile),
         )
         .route("/worlds/{world_id}", get(worlds_routes::get_world_detail))
         .route(

@@ -1,7 +1,9 @@
 import type {
   AuthResponse,
+  CountryMacroProfile,
   CreateExperimentResponse,
   ExperimentBranchInput,
+  IngestedCountrySummary,
   ModelMetadata,
   ReproducibilityCheckReport,
   RunDetailResponse,
@@ -145,6 +147,33 @@ export const worldosApi = {
     return request<ReproducibilityCheckReport>(
       `/runs/${runId}/reproduce`,
       { method: "POST" },
+      token
+    );
+  },
+
+  ingestCountry(token: string, countryIso3: string): Promise<CountryMacroProfile> {
+    return request<CountryMacroProfile>(
+      "/intelligence/ingest",
+      { method: "POST", body: JSON.stringify({ country_iso3: countryIso3 }) },
+      token
+    );
+  },
+
+  listIngestedCountries(token: string): Promise<IngestedCountrySummary[]> {
+    return request<IngestedCountrySummary[]>("/intelligence/countries", {}, token);
+  },
+
+  getCountryProfile(token: string, countryIso3: string): Promise<CountryMacroProfile> {
+    return request<CountryMacroProfile>(`/intelligence/countries/${countryIso3}`, {}, token);
+  },
+
+  createWorldFromCountry(
+    token: string,
+    payload: { country_iso3: string; name?: string }
+  ): Promise<WorldDetailResponse> {
+    return request<WorldDetailResponse>(
+      "/worlds/from-country",
+      { method: "POST", body: JSON.stringify(payload) },
       token
     );
   },
